@@ -10,6 +10,7 @@ import {
   toBn,
 } from '../../data/mango.models';
 import { IconComponent } from '../shared/icon.component';
+import { LottiePlayerComponent } from '../shared/lottie-player.component';
 
 type StudioView = 'recipes' | 'storage';
 type RecipeFilter = 'all' | 'raw' | 'ripe';
@@ -17,7 +18,7 @@ type RecipeFilter = 'all' | 'raw' | 'ripe';
 @Component({
   selector: 'app-mango-recipes',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, LottiePlayerComponent],
   templateUrl: './mango-recipes.component.html',
   styleUrl: './mango-recipes.component.scss',
 })

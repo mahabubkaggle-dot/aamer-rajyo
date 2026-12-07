@@ -6,6 +6,7 @@ import { TreeCareComponent } from './components/tree-care/tree-care.component';
 import { HarvestRadarComponent } from './components/harvest-radar/harvest-radar.component';
 import { MangoRecipesComponent } from './components/mango-recipes/mango-recipes.component';
 import { IconComponent, IconName } from './components/shared/icon.component';
+import { LottiePlayerComponent } from './components/shared/lottie-player.component';
 
 type AppTab = 'map' | 'compare' | 'nutrition' | 'care' | 'radar' | 'recipes';
 
@@ -20,6 +21,7 @@ type AppTab = 'map' | 'compare' | 'nutrition' | 'care' | 'radar' | 'recipes';
     HarvestRadarComponent,
     MangoRecipesComponent,
     IconComponent,
+    LottiePlayerComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',

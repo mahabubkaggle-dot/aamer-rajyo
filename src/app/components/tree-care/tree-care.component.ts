@@ -12,6 +12,7 @@ import {
   toBn,
 } from '../../data/mango.models';
 import { IconComponent } from '../shared/icon.component';
+import { LottiePlayerComponent } from '../shared/lottie-player.component';
 
 type CareView = 'fertilizer' | 'doctor' | 'calendar';
 type SplitMode = 'annual' | 'split1' | 'split2';
@@ -19,7 +20,7 @@ type SplitMode = 'annual' | 'split1' | 'split2';
 @Component({
   selector: 'app-tree-care',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, LottiePlayerComponent],
   templateUrl: './tree-care.component.html',
   styleUrl: './tree-care.component.scss',
 })

@@ -2,6 +2,7 @@ import { Component, computed, output, signal } from '@angular/core';
 import { MANGO_VARIETIES } from '../../data/mango-data';
 import { MangoVariety, toBn } from '../../data/mango.models';
 import { IconComponent } from '../shared/icon.component';
+import { LottiePlayerComponent } from '../shared/lottie-player.component';
 
 type RadarView = 'radar' | 'timeline';
 type RegionOffset = 'rajshahi' | 'satkhira';
@@ -49,7 +50,7 @@ function dayOfYearToMonthDay(doy: number): { month: number; day: number } {
 @Component({
   selector: 'app-harvest-radar',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, LottiePlayerComponent],
   templateUrl: './harvest-radar.component.html',
   styleUrl: './harvest-radar.component.scss',
 })

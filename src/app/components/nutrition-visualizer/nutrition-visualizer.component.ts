@@ -7,11 +7,12 @@ import {
 } from '../../data/mango-data';
 import { HealthPersonaAdvice, MangoNutritionState, toBn } from '../../data/mango.models';
 import { IconComponent } from '../shared/icon.component';
+import { LottiePlayerComponent } from '../shared/lottie-player.component';
 
 @Component({
   selector: 'app-nutrition-visualizer',
   standalone: true,
-  imports: [IconComponent],
+  imports: [IconComponent, LottiePlayerComponent],
   templateUrl: './nutrition-visualizer.component.html',
   styleUrl: './nutrition-visualizer.component.scss',
 })
