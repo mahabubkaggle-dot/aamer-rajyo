@@ -1,0 +1,322 @@
+<section class="variety-studio">
+  <!-- Single-Row Minimal Header + View Switcher -->
+  <div class="studio-header">
+    <div class="sh-left">
+      <h2>বাংলাদেশের আমের জাত</h2>
+      <span class="count-pill">{{ bn(allVarieties.length) }}টি জাত</span>
+    </div>
+
+    <div class="view-tabs" role="tablist" aria-label="জাত ভিউ নির্বাচন">
+      <button
+        type="button"
+        class="view-tab"
+        [class.active]="activeView() === 'explore'"
+        (click)="activeView.set('explore')"
+      >
+        সব জাত
+      </button>
+      <button
+        type="button"
+        class="view-tab"
+        [class.active]="activeView() === 'compare'"
+        (click)="activeView.set('compare')"
+      >
+        <span>তুলনা স্টুডিও</span>
+        <span class="tab-count">{{ bn(comparedVarieties().length) }}</span>
+      </button>
+    </div>
+  </div>
+
+  @if (activeView() === 'explore') {
+    <!-- Slim Selected Comparison Tray + Filters -->
+    <div class="explore-toolbar">
+      <div class="filter-row">
+        <div class="filter-pills">
+          @for (f of filters; track f.key) {
+            <button
+              type="button"
+              class="filter-btn"
+              [class.active]="activeFilter() === f.key"
+              (click)="activeFilter.set(f.key)"
+            >
+              {{ f.labelBn }}
+            </button>
+          }
+        </div>
+
+        <input
+          type="search"
+          class="search-input"
+          placeholder="নাম বা জেলা খুঁজুন..."
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+      </div>
+
+      <div class="compare-tray">
+        <div class="tray-items">
+          <span class="tray-label">তুলনার জন্য নির্বাচিত ({{ bn(comparedVarieties().length) }}/৩):</span>
+          @for (v of comparedVarieties(); track v.id; let i = $index) {
+            <span class="tray-chip">
+              <img [src]="v.imageUrl" [alt]="v.nameBn" [style.border-color]="compareColors[i]" />
+              <span>{{ v.nameBn }}</span>
+              @if (comparedVarieties().length > 1) {
+                <button type="button" (click)="toggleCompare(v.id)" aria-label="সরান">×</button>
+              }
+            </span>
+          }
+        </div>
+        <button type="button" class="open-compare-btn" (click)="activeView.set('compare')">
+          <span>তুলনা দেখুন</span>
+          <app-icon name="arrowRight" [size]="14" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Clean Minimal Photo Cards Grid -->
+    <div class="variety-grid">
+      @for (v of filteredVarieties(); track v.id) {
+        <article
+          class="variety-card"
+          [class.selected]="isSelected(v.id)"
+          [style.border-color]="getSelectedColor(v.id) ?? ''"
+        >
+          <div class="card-media">
+            <img [src]="v.imageUrl" [alt]="v.nameBn" class="mango-photo" loading="lazy" />
+            <div class="media-scrim"></div>
+
+            <div class="media-top-badges">
+              @if (v.isGi) {
+                <span class="gi-badge">
+                  <app-icon name="award" [size]="11" />
+                  <span>GI</span>
+                </span>
+              }
+              <span class="season-badge">{{ v.seasonLabelBn }}</span>
+            </div>
+
+            <span class="media-brix-pill">{{ bn(v.brixMin) }}–{{ bn(v.brixMax) }}% মিষ্টতা</span>
+          </div>
+
+          <div class="card-body">
+            <div class="card-head-row">
+              <div>
+                <h4>{{ v.nameBn }}</h4>
+                <span class="origin-text">{{ v.originLabelBn }}</span>
+              </div>
+            </div>
+
+            <div class="meta-inline">
+              <span>{{ v.harvestWindowBn }}</span>
+              <i>•</i>
+              <span>{{ bn(v.avgWeightMin) }}–{{ bn(v.avgWeightMax) }} গ্রা.</span>
+              <i>•</i>
+              <span>{{ v.fiberLabelBn }}</span>
+            </div>
+
+            <div class="card-footer">
+              <span class="rooftop-tag" [class.ok]="v.rooftopSuitable">
+                <app-icon [name]="v.rooftopSuitable ? 'sprout' : 'tree'" [size]="14" />
+                <span>{{ v.rooftopSuitable ? 'ছাদবাগান উপযোগী' : 'জমির বাগান' }}</span>
+              </span>
+
+              <button
+                type="button"
+                class="compare-toggle-btn"
+                [class.active]="isSelected(v.id)"
+                [style.background]="getSelectedColor(v.id) ?? ''"
+                (click)="toggleCompare(v.id)"
+              >
+                <app-icon [name]="isSelected(v.id) ? 'check' : 'plus'" [size]="13" />
+                <span>{{ isSelected(v.id) ? 'নির্বাচিত' : 'তুলনা' }}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state">
+          <p>এই ফিল্টারে কোনো আমের জাত পাওয়া যায়নি।</p>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Focused Single-Screen Comparison Studio -->
+    <div class="studio-frame">
+      <!-- Quick Variety Picker Strip inside Studio -->
+      <div class="studio-picker-bar">
+        <span class="picker-label">সর্বোচ্চ ৩টি জাত নির্বাচন করুন:</span>
+        <div class="picker-chips">
+          @for (v of allVarieties; track v.id) {
+            <button
+              type="button"
+              class="picker-chip"
+              [class.active]="isSelected(v.id)"
+              [style.border-color]="getSelectedColor(v.id) ?? ''"
+              (click)="toggleCompare(v.id)"
+            >
+              <span
+                class="p-dot"
+                [style.background]="getSelectedColor(v.id) ?? '#d1d5db'"
+              ></span>
+              <span>{{ v.nameBn }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="compare-split">
+        <!-- Left: Minimal 5-Axis Radar Chart -->
+        <div class="radar-col">
+          <div class="col-head">
+            <h4>স্বাদ ও গুণাগুণ প্রোফাইল</h4>
+            <div class="radar-legend">
+              @for (v of comparedVarieties(); track v.id; let i = $index) {
+                <span class="legend-item">
+                  <img [src]="v.imageUrl" [alt]="v.nameBn" [style.border-color]="compareColors[i]" />
+                  <span>{{ v.nameBn }}</span>
+                </span>
+              }
+            </div>
+          </div>
+
+          <svg viewBox="0 0 300 300" class="radar-svg" role="img" aria-label="আমের স্বাদ ও গুণাগুণের রাডার চার্ট">
+            @for (ring of radarRings; track ring) {
+              <polygon [attr.points]="getRingPoints(ring)" class="radar-grid" />
+            }
+            @for (axis of radarAxes; track axis.key) {
+              <line
+                [attr.x1]="radarCenter"
+                [attr.y1]="radarCenter"
+                [attr.x2]="getAxisEnd(axis).x"
+                [attr.y2]="getAxisEnd(axis).y"
+                class="radar-spoke"
+              />
+              <text
+                [attr.x]="getAxisEnd(axis, 20).x"
+                [attr.y]="getAxisEnd(axis, 20).y + 4"
+                text-anchor="middle"
+                class="radar-label"
+              >
+                {{ axis.labelBn }}
+              </text>
+            }
+            @for (v of comparedVarieties(); track v.id; let i = $index) {
+              <polygon
+                [attr.points]="getVarietyPolygon(v)"
+                [attr.fill]="compareColors[i]"
+                [attr.stroke]="compareColors[i]"
+                class="radar-shape"
+              />
+            }
+          </svg>
+        </div>
+
+        <!-- Right: Crisp Comparison Matrix -->
+        <div class="matrix-col">
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>বৈশিষ্ট্য</th>
+                  @for (v of comparedVarieties(); track v.id; let i = $index) {
+                    <th>
+                      <div class="th-variety">
+                        <img
+                          [src]="v.imageUrl"
+                          [alt]="v.nameBn"
+                          class="th-thumb"
+                          [style.border-color]="compareColors[i]"
+                        />
+                        <div>
+                          <strong>{{ v.nameBn }}</strong>
+                          <small>{{ v.categoryBn }}</small>
+                        </div>
+                      </div>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-label">সংগ্রহের সময়</td>
+                  @for (v of comparedVarieties(); track v.id) {
+                    <td><strong>{{ v.harvestWindowBn }}</strong></td>
+                  }
+                </tr>
+                <tr>
+                  <td class="row-label">মিষ্টতা (Brix)</td>
+                  @for (v of comparedVarieties(); track v.id; let i = $index) {
+                    <td>
+                      <div class="metric-bar-cell">
+                        <span>{{ bn(v.brixMin) }}–{{ bn(v.brixMax) }}%</span>
+                        <div class="mini-bar">
+                          <div
+                            class="mini-fill"
+                            [style.width.%]="(v.brixMax / 25) * 100"
+                            [style.background]="compareColors[i]"
+                          ></div>
+                        </div>
+                      </div>
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td class="row-label">গড় ওজন</td>
+                  @for (v of comparedVarieties(); track v.id) {
+                    <td>{{ bn(v.avgWeightMin) }}–{{ bn(v.avgWeightMax) }} গ্রাম</td>
+                  }
+                </tr>
+                <tr>
+                  <td class="row-label">ভক্ষণযোগ্য শাঁস</td>
+                  @for (v of comparedVarieties(); track v.id; let i = $index) {
+                    <td>
+                      <div class="metric-bar-cell">
+                        <span>{{ bn(v.ediblePercent) }}%</span>
+                        <div class="mini-bar">
+                          <div
+                            class="mini-fill"
+                            [style.width.%]="v.ediblePercent"
+                            [style.background]="compareColors[i]"
+                          ></div>
+                        </div>
+                      </div>
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td class="row-label">আঁশের মাত্রা</td>
+                  @for (v of comparedVarieties(); track v.id) {
+                    <td>{{ v.fiberLabelBn }}</td>
+                  }
+                </tr>
+                <tr>
+                  <td class="row-label">গাছের ধরন</td>
+                  @for (v of comparedVarieties(); track v.id) {
+                    <td>{{ v.treeHabitLabelBn }}</td>
+                  }
+                </tr>
+                <tr>
+                  <td class="row-label">ছাদবাগান</td>
+                  @for (v of comparedVarieties(); track v.id) {
+                    <td>
+                      <span class="rooftop-pill" [class.yes]="v.rooftopSuitable">
+                        <app-icon [name]="v.rooftopSuitable ? 'check' : 'close'" [size]="12" />
+                        <span>{{ v.rooftopSuitable ? 'উপযোগী' : 'জমির বাগান' }}</span>
+                      </span>
+                    </td>
+                  }
+                </tr>
+                <tr>
+                  <td class="row-label">সেরা ব্যবহার</td>
+                  @for (v of comparedVarieties(); track v.id) {
+                    <td>{{ v.bestUseBn }}</td>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

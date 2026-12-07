@@ -1,0 +1,226 @@
+<section class="radar-studio">
+  <!-- Single-Row Minimal Header -->
+  <div class="studio-header">
+    <div class="sh-left">
+      <h2>আজ বাজারে কোন আমটা আসল?</h2>
+      <span class="source-pill">DAE মৌসুমি ক্যালেন্ডার</span>
+    </div>
+
+    <div class="view-tabs" role="tablist" aria-label="ক্যালেন্ডার ভিউ">
+      <button
+        type="button"
+        class="view-tab"
+        [class.active]="activeView() === 'radar'"
+        (click)="activeView.set('radar')"
+      >
+        বাজার রাডার
+      </button>
+      <button
+        type="button"
+        class="view-tab"
+        [class.active]="activeView() === 'timeline'"
+        (click)="activeView.set('timeline')"
+      >
+        মৌসুমি টাইমলাইন
+      </button>
+    </div>
+  </div>
+
+  <!-- Unified Single-Screen Studio Frame -->
+  <div class="studio-frame">
+    <!-- Top Date & Region Control Strip -->
+    <div class="radar-controls">
+      <div class="rc-top">
+        <div class="date-badge-group">
+          <span class="date-pill">
+            <app-icon name="calendar" [size]="14" />
+            <strong>{{ selectedDateLabelBn() }}</strong>
+            @if (isTodaySelected()) {
+              <em class="today-tag">আজ</em>
+            }
+          </span>
+
+          <div class="preset-row">
+            @for (p of datePresets; track p.labelBn) {
+              <button
+                type="button"
+                class="date-chip"
+                [class.active]="selectedDoy() === p.doy"
+                (click)="selectedDoy.set(p.doy)"
+              >
+                {{ p.labelBn }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="region-toggle" role="tablist" aria-label="অঞ্চল অনুযায়ী সময়">
+          <button
+            type="button"
+            [class.active]="regionOffset() === 'rajshahi'"
+            (click)="regionOffset.set('rajshahi')"
+          >
+            রাজশাহী / চাঁপাই
+          </button>
+          <button
+            type="button"
+            [class.active]="regionOffset() === 'satkhira'"
+            (click)="regionOffset.set('satkhira')"
+          >
+            সাতক্ষীরা (১৪ দিন আগাম)
+          </button>
+        </div>
+      </div>
+
+      <div class="rc-slider-row">
+        <span class="sl-end">১ মে</span>
+        <input
+          type="range"
+          [min]="timelineStartDoy"
+          [max]="timelineEndDoy"
+          [value]="sliderDoyValue()"
+          (input)="onSliderInput($event)"
+          class="season-slider"
+          aria-label="মৌসুমি তারিখ স্লাইডার"
+        />
+        <span class="sl-end">৫ অক্টোবর</span>
+      </div>
+    </div>
+
+    <!-- Verdict Banner -->
+    <div class="verdict-strip" [class.in-season]="authenticNow().length > 0">
+      <app-icon [name]="authenticNow().length > 0 ? 'shield' : 'alert'" [size]="16" />
+      <span>{{ marketVerdictBn() }}</span>
+    </div>
+
+    @if (activeView() === 'radar') {
+      <!-- VIEW 1: LIVE MARKET RADAR -->
+      <div class="radar-body">
+        <!-- Left: Authentic Now + Baromashi -->
+        <div class="radar-main">
+          <div class="group-head">
+            <h4>
+              <span class="status-dot ok"></span>
+              এখন বাজারে আসল ও নিরাপদ ({{ bn(authenticNow().length + baromashiList().length) }}টি)
+            </h4>
+            <small>তুলনা করতে যেকোনো আমে ক্লিক করুন</small>
+          </div>
+
+          <div class="authentic-grid">
+            @for (item of authenticNow(); track item.variety.id) {
+              <button
+                type="button"
+                class="auth-card"
+                (click)="inspectVariety.emit(item.variety.id)"
+              >
+                <img [src]="item.variety.imageUrl" [alt]="item.variety.nameBn" class="ac-thumb" loading="lazy" />
+                <div class="ac-info">
+                  <div class="ac-name">
+                    <strong>{{ item.variety.nameBn }}</strong>
+                    @if (item.variety.isGi) {
+                      <span class="mini-gi">GI</span>
+                    }
+                  </div>
+                  <span class="ac-window">{{ item.variety.harvestWindowBn }}</span>
+                  <span class="ac-status ok">প্রাকৃতিকভাবে পরিপক্ব</span>
+                </div>
+              </button>
+            }
+
+            @for (item of baromashiList(); track item.variety.id) {
+              <button
+                type="button"
+                class="auth-card baromashi"
+                (click)="inspectVariety.emit(item.variety.id)"
+              >
+                <img [src]="item.variety.imageUrl" [alt]="item.variety.nameBn" class="ac-thumb" loading="lazy" />
+                <div class="ac-info">
+                  <div class="ac-name">
+                    <strong>{{ item.variety.nameBn }}</strong>
+                  </div>
+                  <span class="ac-window">সারা বছর ফলন</span>
+                  <span class="ac-status baro">বারোমাসি জাত</span>
+                </div>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Right: Caution / Off-Season List -->
+        <div class="radar-side">
+          <div class="group-head">
+            <h4>
+              <span class="status-dot warn"></span>
+              এই তারিখে সতর্ক থাকুন ({{ bn(offSeasonCaution().length) }}টি)
+            </h4>
+          </div>
+
+          <p class="caution-intro">
+            নিচের জাতগুলো {{ selectedDateLabelBn() }} তারিখে স্বাভাবিকভাবে গাছে পাকে না — বাজারে দেখলে অপরিপক্ব বা কার্বাইড দিয়ে পাকানো হওয়ার ঝুঁকি বেশি:
+          </p>
+
+          <div class="caution-list">
+            @for (item of offSeasonCaution(); track item.variety.id) {
+              <div class="caution-row">
+                <div>
+                  <strong>{{ item.variety.nameBn }}</strong>
+                  <small>আসল সময়: {{ item.variety.harvestWindowBn }}</small>
+                </div>
+                <span class="c-tag" [class]="item.status">
+                  {{ item.status === 'early' ? 'এখনো কাঁচা' : 'মৌসুম শেষ' }}
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <!-- VIEW 2: FULL MAY–SEPTEMBER GANTT TIMELINE -->
+      <div class="timeline-view">
+        <div class="tl-header-row">
+          <div class="tl-name-col">আমের জাত</div>
+          <div class="tl-months-col">
+            @for (m of timelineMonths; track m.labelBn) {
+              <div class="tl-month-cell" [style.left.%]="m.startPct" [style.width.%]="m.widthPct">
+                {{ m.labelBn }}
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="tl-rows">
+          @for (item of seasonalTimelineRows(); track item.variety.id) {
+            <button
+              type="button"
+              class="tl-row"
+              [class.is-active]="item.status === 'authentic'"
+              (click)="inspectVariety.emit(item.variety.id)"
+            >
+              <div class="tl-name-col">
+                <img [src]="item.variety.imageUrl" [alt]="item.variety.nameBn" class="tl-thumb" />
+                <div>
+                  <strong>{{ item.variety.nameBn }}</strong>
+                  <small>{{ item.variety.harvestWindowBn }}</small>
+                </div>
+              </div>
+
+              <div class="tl-bar-area">
+                @if (selectedMarkerPct() !== null) {
+                  <div class="today-line" [style.left.%]="selectedMarkerPct()"></div>
+                }
+                <div
+                  class="tl-bar"
+                  [class.active]="item.status === 'authentic'"
+                  [style.left.%]="item.startPct"
+                  [style.width.%]="item.widthPct"
+                >
+                  <span>{{ item.variety.harvestWindowBn }}</span>
+                </div>
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,201 @@
+<section class="map-studio">
+  <!-- Single-Row Minimal Header -->
+  <div class="studio-header">
+    <div class="sh-left">
+      <h2>বাংলাদেশের আম মানচিত্র</h2>
+      <span class="meta-pill">২৩–২৭ লক্ষ টন উৎপাদন</span>
+      <span class="meta-pill gi">৭টি GI আম</span>
+    </div>
+    <span class="sh-hint">যেকোনো জেলা বা অঞ্চলে ক্লিক করুন</span>
+  </div>
+
+  <!-- Unified Map Workspace (Zero Inner Scrollbar) -->
+  <div class="map-workspace">
+    <!-- Left: Full-Bleed Map Canvas -->
+    <div class="map-stage" [class.map-muted-tiles]="mapStyle() === 'street'">
+      <div #leafletMap class="leaflet-canvas" aria-label="বাংলাদেশের ইন্টারঅ্যাক্টিভ আম মানচিত্র"></div>
+
+      <!-- Floating Top-Left: Layer Switcher + Minimal Legend -->
+      <div class="floating-top-left">
+        <div class="glass-switch" role="group" aria-label="ম্যাপ লেয়ার পরিবর্তন">
+          <button
+            type="button"
+            class="glass-btn"
+            [class.active]="mapStyle() === 'street'"
+            (click)="toggleMapStyle('street')"
+          >
+            <app-icon name="map" [size]="14" />
+            <span>ম্যাপ</span>
+          </button>
+          <button
+            type="button"
+            class="glass-btn"
+            [class.active]="mapStyle() === 'satellite'"
+            (click)="toggleMapStyle('satellite')"
+          >
+            <app-icon name="satellite" [size]="14" />
+            <span>স্যাটেলাইট</span>
+          </button>
+        </div>
+
+        <div class="map-legend-chip">
+          <span class="leg-item"><i class="leg-border"></i> বাংলাদেশ</span>
+          <span class="leg-item"><i class="leg-area"></i> আমের জেলা</span>
+        </div>
+      </div>
+
+      <!-- Floating Top-Right: Zoom & Reset Stack -->
+      <div class="floating-top-right">
+        <div class="glass-zoom-stack">
+          <button type="button" class="zoom-btn" (click)="zoomIn()" aria-label="জুম ইন" title="জুম ইন">
+            <app-icon name="plus" [size]="15" />
+          </button>
+          <button type="button" class="zoom-btn" (click)="zoomOut()" aria-label="জুম আউট" title="জুম আউট">
+            <app-icon name="minus" [size]="15" />
+          </button>
+          <button
+            type="button"
+            class="zoom-btn reset"
+            [class.highlighted]="isZoomedIn()"
+            (click)="resetMapView()"
+            aria-label="পুরো বাংলাদেশ"
+            title="পুরো বাংলাদেশ দেখুন"
+          >
+            <app-icon name="reset" [size]="14" />
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Scroll-Free Minimal Inspector Panel -->
+    <aside class="inspector-panel">
+      <!-- Balanced 4x2 Region Selector Grid -->
+      <div class="inspector-region-bar" aria-label="অঞ্চল নির্বাচন">
+        @for (region of regions; track region.id) {
+          <button
+            type="button"
+            class="region-chip-btn"
+            [class.active]="selectedRegionId() === region.id"
+            (click)="selectRegion(region.id, true)"
+          >
+            <span class="dock-dot" [style.background]="region.highlightColor"></span>
+            <span class="chip-text">{{ region.nameBn }}</span>
+          </button>
+        }
+        <button
+          type="button"
+          class="region-chip-btn reset-chip"
+          (click)="resetMapView()"
+        >
+          <app-icon name="reset" [size]="12" />
+          <span class="chip-text">পুরো বাংলাদেশ</span>
+        </button>
+      </div>
+
+      <!-- Clean Region Header + Internal View Tabs -->
+      <div class="inspector-body">
+        <div class="region-header">
+          <div class="rh-top">
+            <span class="rh-loc">
+              <app-icon name="mapPin" [size]="13" />
+              <span>{{ selectedRegion().divisionBn }}</span>
+              <i>•</i>
+              <span>{{ formatCoord(selectedRegion().lat) }}° উ., {{ formatCoord(selectedRegion().lng) }}° পূ.</span>
+            </span>
+            <span class="hub-badge">{{ selectedRegion().badgeBn }}</span>
+          </div>
+
+          <div class="rh-title-bar">
+            <h3>{{ selectedRegion().nameBn }}</h3>
+
+            <div class="panel-tabs" role="tablist">
+              <button
+                type="button"
+                class="panel-tab"
+                [class.active]="inspectorTab() === 'varieties'"
+                (click)="inspectorTab.set('varieties')"
+              >
+                প্রধান আম ({{ bn(regionVarieties().length) }})
+              </button>
+              <button
+                type="button"
+                class="panel-tab"
+                [class.active]="inspectorTab() === 'info'"
+                (click)="inspectorTab.set('info')"
+              >
+                অঞ্চল পরিচিতি
+              </button>
+            </div>
+          </div>
+        </div>
+
+        @if (inspectorTab() === 'varieties') {
+          <!-- Visual Mango Gallery Grid (No Truncation, No Scroller) -->
+          <div class="mango-gallery-grid">
+            @for (v of regionVarieties(); track v.id) {
+              <button type="button" class="mg-tile" (click)="onCompareVariety(v.id)">
+                <div class="mg-photo-box">
+                  <img [src]="v.imageUrl" [alt]="v.nameBn" class="mg-photo" loading="lazy" />
+                  @if (v.isGi) {
+                    <span class="mg-gi">GI</span>
+                  }
+                  <span class="mg-brix">{{ bn(v.brixMax) }}%</span>
+                </div>
+                <div class="mg-caption">
+                  <strong>{{ v.nameBn }}</strong>
+                  <span>{{ v.harvestWindowBn }}</span>
+                </div>
+              </button>
+            }
+          </div>
+
+          <div class="panel-footer-hint">
+            <span>বিখ্যাত বাজার: <strong>{{ selectedRegion().famousMarketBn }}</strong></span>
+            <span class="hint-cta">তুলনা করতে আমে ক্লিক করুন →</span>
+          </div>
+        } @else {
+          <!-- Clean Region Details View -->
+          <div class="info-view">
+            <p class="rh-desc">{{ selectedRegion().specialtyBn }}</p>
+
+            <div class="facts-list">
+              <div class="fact-row">
+                <span class="f-key">
+                  <app-icon name="store" [size]="13" />
+                  <span>বাজার</span>
+                </span>
+                <strong>{{ selectedRegion().famousMarketBn }}</strong>
+              </div>
+              <div class="fact-row">
+                <span class="f-key">
+                  <app-icon name="layers" [size]="13" />
+                  <span>অবস্থান</span>
+                </span>
+                <strong>{{ selectedRegion().productionShareBn }}</strong>
+              </div>
+              <div class="fact-row">
+                <span class="f-key">
+                  <app-icon name="sprout" [size]="13" />
+                  <span>মাটি ও জলবায়ু</span>
+                </span>
+                <strong>{{ selectedRegion().soilClimateBn }}</strong>
+              </div>
+            </div>
+
+            <div class="gi-section">
+              <span class="gi-label">জিআই (GI) স্বীকৃতি ও বিশেষত্ব</span>
+              <div class="gi-row">
+                @for (gi of selectedRegion().giVarietiesBn; track gi) {
+                  <span class="gi-chip">
+                    <app-icon name="award" [size]="12" />
+                    <span>{{ gi }}</span>
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </aside>
+  </div>
+</section>

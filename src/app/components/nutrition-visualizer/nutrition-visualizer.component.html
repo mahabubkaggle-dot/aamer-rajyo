@@ -1,0 +1,401 @@
+<section class="nutrition-studio" [class.raw-mode]="stage() === 'raw'">
+  <!-- Single-Row Minimal Header + View Switcher -->
+  <div class="studio-header">
+    <div class="sh-left">
+      <h2>কাঁচা ও পাকা আমের পুষ্টি</h2>
+      <span class="source-pill">USDA • FCTB</span>
+    </div>
+
+    <div class="sh-controls">
+      <div class="view-tabs" role="tablist" aria-label="পুষ্টি বিভাগ">
+        @for (v of views; track v.id) {
+          <button
+            type="button"
+            class="view-tab"
+            [class.active]="activeView() === v.id"
+            (click)="activeView.set(v.id)"
+          >
+            {{ v.labelBn }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified Single-Screen Panel -->
+  <div class="studio-frame">
+    @switch (activeView()) {
+      <!-- VIEW 1: OVERVIEW (Zero-scroll 2-column dashboard) -->
+      @case ('overview') {
+        <div class="compact-portion-bar">
+          <div class="cpb-left">
+            <div class="stage-toggle" role="tablist" aria-label="আমের অবস্থা">
+              <button
+                type="button"
+                class="toggle-btn"
+                [class.active]="stage() === 'ripe'"
+                (click)="stage.set('ripe')"
+              >
+                <app-icon name="ripe" [size]="14" />
+                <span>পাকা</span>
+              </button>
+              <button
+                type="button"
+                class="toggle-btn raw"
+                [class.active]="stage() === 'raw'"
+                (click)="stage.set('raw')"
+              >
+                <app-icon name="raw" [size]="14" />
+                <span>কাঁচা</span>
+              </button>
+            </div>
+            <strong class="cpb-val">{{ bn(grams()) }} গ্রাম</strong>
+            <span class="cpb-water">
+              <app-icon name="droplet" [size]="13" />
+              {{ bn(scaledWaterGrams()) }} মি.লি. পানি
+            </span>
+          </div>
+
+          <input
+            type="range"
+            min="50"
+            max="500"
+            step="5"
+            [value]="grams()"
+            (input)="onGramsSlider($event)"
+            class="cpb-slider"
+            aria-label="আমের পরিমাণ গ্রামে"
+          />
+
+          <div class="cpb-presets">
+            @for (p of presets; track p.grams) {
+              <button
+                type="button"
+                class="cpb-preset"
+                [class.active]="grams() === p.grams"
+                (click)="grams.set(p.grams)"
+              >
+                {{ p.labelBn }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <!-- Left: Calorie Ring + Macros + GL Meter -->
+          <div class="ov-left">
+            <div class="cal-macro-row">
+              <div class="ring-box">
+                <svg viewBox="0 0 130 130" class="calorie-ring">
+                  <circle cx="65" cy="65" r="54" class="ring-track" />
+                  <circle
+                    cx="65"
+                    cy="65"
+                    r="54"
+                    class="ring-progress"
+                    [attr.stroke]="profile().accentColor"
+                    [attr.stroke-dasharray]="ringCircumference"
+                    [attr.stroke-dashoffset]="calorieRingDash()"
+                  />
+                </svg>
+                <div class="ring-center">
+                  <strong>{{ bn(scaledCalories()) }}</strong>
+                  <span>কিলোক্যালরি</span>
+                </div>
+              </div>
+
+              <div class="macro-grid">
+                <div class="macro-cell">
+                  <span>শর্করা</span>
+                  <strong>{{ bn(scaledCarbs()) }} গ্রা.</strong>
+                </div>
+                <div class="macro-cell">
+                  <span>প্রাকৃতিক চিনি</span>
+                  <strong>{{ bn(scaledSugar()) }} গ্রা.</strong>
+                </div>
+                <div class="macro-cell">
+                  <span>ফাইবার</span>
+                  <strong>{{ bn(scaledFiber()) }} গ্রা.</strong>
+                </div>
+                <div class="macro-cell">
+                  <span>প্রোটিন</span>
+                  <strong>{{ bn(scaledProtein()) }} গ্রা.</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Glycemic Load Meter -->
+            <div class="gl-box">
+              <div class="gl-head">
+                <div>
+                  <h4>গ্লাইসেমিক লোড (GL)</h4>
+                  <small>GI: {{ bn(profile().glycemicIndex) }} ({{ profile().giCategoryBn }})</small>
+                </div>
+                <span class="gl-badge" [class]="glStatus().level">
+                  GL {{ bn(scaledGlycemicLoad()) }} • {{ glStatus().labelBn }}
+                </span>
+              </div>
+
+              <div class="gl-track">
+                <div class="z low">≤১০</div>
+                <div class="z mid">১১–১৯</div>
+                <div class="z high">২০+</div>
+                <div class="gl-dot" [style.left.%]="glStatus().percent"></div>
+              </div>
+
+              <p class="gl-note">{{ profile().diabeticAdviceBn }}</p>
+            </div>
+
+            <!-- Compact Bioactives Strip -->
+            <div class="bio-strip">
+              <span class="strip-title">প্রধান অ্যান্টিঅক্সিডেন্ট ও জৈব যৌগ</span>
+              <div class="bio-pills">
+                @for (bio of profile().bioactives; track bio.nameEn) {
+                  <div class="bio-mini">
+                    <strong>{{ bio.nameBn }}</strong>
+                    <small>{{ bio.benefitBn }}</small>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Filterable Vitamins & Minerals -->
+          <div class="ov-right">
+            <div class="ov-right-head">
+              <div>
+                <h4>ভিটামিন ও খনিজ ({{ bn(grams()) }} গ্রামে)</h4>
+                <small>দৈনিক চাহিদার শতকরা হার (% DV)</small>
+              </div>
+              <div class="mini-filter">
+                <button
+                  type="button"
+                  [class.active]="nutrientFilter() === 'all'"
+                  (click)="nutrientFilter.set('all')"
+                >
+                  সব
+                </button>
+                <button
+                  type="button"
+                  [class.active]="nutrientFilter() === 'vitamin'"
+                  (click)="nutrientFilter.set('vitamin')"
+                >
+                  ভিটামিন
+                </button>
+                <button
+                  type="button"
+                  [class.active]="nutrientFilter() === 'mineral'"
+                  (click)="nutrientFilter.set('mineral')"
+                >
+                  খনিজ
+                </button>
+              </div>
+            </div>
+
+            <div class="nutrient-list">
+              @for (item of scaledNutrients(); track item.id) {
+                <div class="n-row">
+                  <div class="n-top">
+                    <div class="n-title">
+                      <strong>{{ item.nameBn }}</strong>
+                      <span>{{ item.roleBn }}</span>
+                    </div>
+                    <div class="n-val">
+                      <strong>{{ bn(item.formattedVal) }} {{ item.unitBn }}</strong>
+                      <small>{{ bn(item.scaledDv) }}%</small>
+                    </div>
+                  </div>
+                  <div class="n-bar">
+                    <div
+                      class="n-fill"
+                      [style.width.%]="item.barWidth"
+                      [style.background]="item.color"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- VIEW 2: HEALTH PERSONA ADVISOR -->
+      @case ('advisor') {
+        <div class="advisor-view">
+          <div class="advisor-pills">
+            @for (p of personas; track p.id) {
+              <button
+                type="button"
+                class="adv-pill"
+                [class.active]="selectedPersonaId() === p.id"
+                (click)="selectedPersonaId.set(p.id)"
+              >
+                <app-icon [name]="p.icon" [size]="15" />
+                <span>{{ p.titleBn }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="advisor-body">
+            <div class="adv-content">
+              <div class="adv-meta">
+                <span class="adv-stage" [class.raw]="activePersona().recommendedStage === 'raw'">
+                  {{ activePersona().stageBadgeBn }}
+                </span>
+                <span class="adv-portion">{{ activePersona().portionLabelBn }}</span>
+              </div>
+
+              <h3>{{ activePersona().titleBn }}</h3>
+              <p class="adv-reason">{{ activePersona().reasonBn }}</p>
+
+              <div class="adv-cards">
+                <div class="adv-box good">
+                  <span class="ab-head">
+                    <app-icon name="check" [size]="14" />
+                    <strong>খাওয়ার সঠিক নিয়ম</strong>
+                  </span>
+                  <p>{{ activePersona().pairingTipBn }}</p>
+                </div>
+                <div class="adv-box warn">
+                  <span class="ab-head">
+                    <app-icon name="alert" [size]="14" />
+                    <strong>সতর্কতা</strong>
+                  </span>
+                  <p>{{ activePersona().cautionBn }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="adv-side">
+              <span class="as-label">নিরাপদ দৈনিক মাত্রা</span>
+              <strong class="as-num">{{ bn(activePersona().recommendedGrams) }} গ্রাম</strong>
+              <span class="as-type">{{ activePersona().recommendedStage === 'ripe' ? 'পাকা আম' : 'কাঁচা আম' }}</span>
+              <button type="button" class="apply-btn" (click)="applyPersonaRecommendation()">
+                <span>ক্যালকুলেটরে প্রয়োগ করুন</span>
+                <app-icon name="arrowRight" [size]="15" />
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- VIEW 3: COMPARISONS -->
+      @case ('compare') {
+        <div class="compare-view">
+          <div class="cmp-bar">
+            <span class="cmp-note">প্রতি ১০০ গ্রামে বৈজ্ঞানিক তুলনা</span>
+            <div class="mini-filter">
+              <button
+                type="button"
+                [class.active]="comparisonTab() === 'rawVsRipe'"
+                (click)="comparisonTab.set('rawVsRipe')"
+              >
+                কাঁচা বনাম পাকা
+              </button>
+              <button
+                type="button"
+                [class.active]="comparisonTab() === 'forms'"
+                (click)="comparisonTab.set('forms')"
+              >
+                আস্ত আম বনাম জুস ও আমসত্ত্ব
+              </button>
+            </div>
+          </div>
+
+          @if (comparisonTab() === 'rawVsRipe') {
+            <div class="rvr-grid">
+              @for (row of rawVsRipeComparison; track row.labelBn) {
+                <div class="rvr-card">
+                  <span class="rvr-title">{{ row.labelBn }}</span>
+                  <div class="rvr-line">
+                    <small>কাঁচা</small>
+                    <div class="rvr-track"><div class="rvr-fill raw" [style.width.%]="row.rawPct"></div></div>
+                    <strong>{{ row.rawVal }}</strong>
+                  </div>
+                  <div class="rvr-line">
+                    <small>পাকা</small>
+                    <div class="rvr-track"><div class="rvr-fill ripe" [style.width.%]="row.ripePct"></div></div>
+                    <strong>{{ row.ripeVal }}</strong>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="forms-grid">
+              @for (f of formComparisons; track f.id) {
+                <div class="form-card" [class]="f.verdictLevel">
+                  <div class="fc-head">
+                    <h4>{{ f.titleBn }}</h4>
+                    <span class="fc-badge" [class]="f.verdictLevel">{{ f.badgeBn }}</span>
+                  </div>
+                  <div class="fc-nums">
+                    <div><span>ক্যালরি</span><strong>{{ bn(f.caloriesPer100g) }} কি.ক্যা.</strong></div>
+                    <div><span>চিনি</span><strong>{{ bn(f.sugarPer100g) }} গ্রা.</strong></div>
+                    <div><span>ফাইবার</span><strong>{{ bn(f.fiberPer100g) }} গ্রা.</strong></div>
+                    <div><span>GL</span><strong>{{ f.glLabelBn }}</strong></div>
+                  </div>
+                  <p>{{ f.summaryBn }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- VIEW 4: FOOD SAFETY & SOAKING SCIENCE -->
+      @case ('safety') {
+        <div class="safety-view">
+          <div class="sv-left">
+            <div class="sv-head">
+              <app-icon name="shield" [size]="17" />
+              <h4>প্রাকৃতিক বনাম কার্বাইড (CaC₂) পাকা আম চেনার উপায়</h4>
+            </div>
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>বৈশিষ্ট্য</th>
+                  <th class="good">প্রাকৃতিকভাবে পাকা</th>
+                  <th class="bad">কার্বাইড / কৃত্রিম</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of safetySigns; track row.aspectBn) {
+                  <tr>
+                    <td class="lbl">{{ row.aspectBn }}</td>
+                    <td>{{ row.naturalBn }}</td>
+                    <td>{{ row.carbideBn }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sv-right">
+            <div class="info-block">
+              <div class="sv-head">
+                <app-icon name="droplet" [size]="16" />
+                <h4>২০–৩০ মিনিট পানিতে ভেজানোর বিজ্ঞান</h4>
+              </div>
+              <ul>
+                <li><strong>উরুশিওল (কষ) দূর:</strong> বোঁটার আঠালো কষ ধুয়ে ঠোঁট/গলার জ্বালাপোড়া রোধ করে।</li>
+                <li><strong>ফাইটিক এসিড হ্রাস:</strong> খনিজ (আয়রন/জিংক) শোষণ সহজ হয়।</li>
+                <li><strong>ধুলা ও কীটনাশক পরিষ্কার:</strong> খোসার উপরের অবশিষ্টাংশ দূর হয়।</li>
+              </ul>
+            </div>
+
+            <div class="info-block caution">
+              <div class="sv-head">
+                <app-icon name="alert" [size]="16" />
+                <h4>চিকিৎসা সতর্কতা</h4>
+              </div>
+              <p>
+                <strong>কিডনি রোগী (CKD):</strong> পাকা আমে ১৬৮ মিগ্রা পটাশিয়াম/১০০ গ্রা. থাকে — চিকিৎসকের পরামর্শ নিন।
+                <strong>অ্যালার্জি:</strong> খোসা না কামড়ে ছুরি দিয়ে ছিলে খান।
+              </p>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>

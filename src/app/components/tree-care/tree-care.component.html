@@ -1,0 +1,315 @@
+<section class="care-studio">
+  <!-- Single-Row Minimal Header -->
+  <div class="studio-header">
+    <div class="sh-left">
+      <h2>আম গাছের পরিচর্যা</h2>
+      <span class="source-pill">BARC • BARI নির্দেশিকা</span>
+    </div>
+
+    <div class="view-tabs" role="tablist" aria-label="পরিচর্যা বিভাগ">
+      @for (v of views; track v.id) {
+        <button
+          type="button"
+          class="view-tab"
+          [class.active]="activeView() === v.id"
+          (click)="activeView.set(v.id)"
+        >
+          {{ v.labelBn }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Unified Single-Screen Studio Frame -->
+  <div class="studio-frame">
+    @switch (activeView()) {
+      <!-- VIEW 1: SMART FERTILIZER CALCULATOR -->
+      @case ('fertilizer') {
+        <div class="fert-split">
+          <!-- Left Controls -->
+          <div class="fert-controls">
+            <div class="ctrl-group">
+              <span class="ctrl-label">চাষের ধরন</span>
+              <div class="seg-toggle">
+                <button
+                  type="button"
+                  [class.active]="locationMode() === 'ground'"
+                  (click)="locationMode.set('ground')"
+                >
+                  <app-icon name="tree" [size]="14" />
+                  <span>জমির বাগান</span>
+                </button>
+                <button
+                  type="button"
+                  [class.active]="locationMode() === 'rooftop'"
+                  (click)="locationMode.set('rooftop')"
+                >
+                  <app-icon name="sprout" [size]="14" />
+                  <span>ছাদবাগান (ড্রাম)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <span class="ctrl-label">গাছের বয়স</span>
+              <div class="age-grid">
+                @for (d of ageDoses; track d.id) {
+                  <button
+                    type="button"
+                    class="age-btn"
+                    [class.active]="selectedAgeId() === d.id"
+                    (click)="selectedAgeId.set(d.id)"
+                  >
+                    {{ d.ageLabelBn }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-group">
+                <span class="ctrl-label">গাছের সংখ্যা</span>
+                <div class="stepper">
+                  <button type="button" (click)="adjustTreeCount(-1)" aria-label="কমান">
+                    <app-icon name="minus" [size]="14" />
+                  </button>
+                  <strong>{{ bn(treeCount()) }}টি গাছ</strong>
+                  <button type="button" (click)="adjustTreeCount(1)" aria-label="বাড়ান">
+                    <app-icon name="plus" [size]="14" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-note">
+              <app-icon name="alert" [size]="15" />
+              <p>
+                @if (locationMode() === 'ground') {
+                  গাছের গোড়া থেকে দূরত্ব রেখে ক্যানোপির (ডালপালার ছায়ার) চারপাশে রিং করে সার মিশিয়ে সেচ দিন।
+                } @else {
+                  ছাদবাগানের হাফ-ড্রামে জমির মাত্রার প্রায় ২৫% নিরাপদ ডোজ হিসাব করা হয়েছে; টবের কিনারা ঘেঁষে সার দিয়ে হালকা পানি দিন।
+                }
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Calculated Doses -->
+          <div class="fert-results">
+            <div class="fr-head">
+              <div>
+                <h4>প্রয়োজনীয় সারের পরিমাণ</h4>
+                <small>
+                  {{ selectedAgeDose().ageLabelBn }} • {{ bn(treeCount()) }}টি গাছ
+                  ({{ locationMode() === 'ground' ? 'জমির বাগান' : 'ছাদবাগান' }})
+                </small>
+              </div>
+
+              <div class="split-tabs" role="tablist">
+                <button
+                  type="button"
+                  [class.active]="splitMode() === 'annual'"
+                  (click)="splitMode.set('annual')"
+                >
+                  বাৎসরিক মোট
+                </button>
+                <button
+                  type="button"
+                  [class.active]="splitMode() === 'split1'"
+                  (click)="splitMode.set('split1')"
+                >
+                  ১ম কিস্তি (মে–জুলাই)
+                </button>
+                <button
+                  type="button"
+                  [class.active]="splitMode() === 'split2'"
+                  (click)="splitMode.set('split2')"
+                >
+                  ২য় কিস্তি (সেপ্টে.–অক্টো.)
+                </button>
+              </div>
+            </div>
+
+            <div class="fert-grid">
+              @for (item of calculatedFertilizers(); track item.nameBn) {
+                <div class="fert-card" [class.inactive]="!item.active">
+                  <div class="fc-top">
+                    <span class="fc-name">{{ item.nameBn }}</span>
+                    <strong class="fc-amount">{{ item.amountBn }}</strong>
+                  </div>
+                  <small class="fc-role">{{ item.roleBn }}</small>
+                </div>
+              }
+            </div>
+
+            <div class="split-info-bar">
+              <span>
+                <strong>১ম কিস্তি (সংগ্রহের পর):</strong> ৫০% ইউরিয়া ও এমওপি
+              </span>
+              <i>•</i>
+              <span>
+                <strong>২য় কিস্তি (বর্ষার পর):</strong> বাকি ৫০% ইউরিয়া-এমওপি + ১০০% গোবর, টিএসপি, জিপসাম, জিংক ও বোরন
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- VIEW 2: PEST & DISEASE DOCTOR -->
+      @case ('doctor') {
+        <div class="doctor-top">
+          <span class="doc-label">গাছের কোন অংশে সমস্যা দেখছেন?</span>
+          <div class="part-pills">
+            @for (pf of partFilters; track pf.key) {
+              <button
+                type="button"
+                class="part-pill"
+                [class.active]="selectedPart() === pf.key"
+                (click)="selectPartFilter(pf.key)"
+              >
+                {{ pf.labelBn }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="doctor-split">
+          <!-- Left List -->
+          <div class="pest-list">
+            @for (pest of filteredPests(); track pest.id) {
+              <button
+                type="button"
+                class="pest-item"
+                [class.active]="activePest().id === pest.id"
+                (click)="selectedPestId.set(pest.id)"
+              >
+                <div class="pi-head">
+                  <strong>{{ pest.nameBn }}</strong>
+                  <span class="sev-badge" [class]="pest.severity">{{ pest.severityLabelBn }}</span>
+                </div>
+                <span class="pi-sub">{{ pest.typeBn }} • {{ pest.activeSeasonBn }}</span>
+              </button>
+            }
+          </div>
+
+          <!-- Right Remedy Details -->
+          <div class="pest-detail">
+            <div class="pd-head">
+              <div>
+                <div class="pd-tags">
+                  <span class="type-tag">{{ activePest().typeBn }}</span>
+                  <span class="season-tag">{{ activePest().activeSeasonBn }}</span>
+                </div>
+                <h3>{{ activePest().nameBn }}</h3>
+                <small class="sci-name">{{ activePest().scientificName }}</small>
+              </div>
+              <span class="sev-badge lg" [class]="activePest().severity">
+                {{ activePest().severityLabelBn }}
+              </span>
+            </div>
+
+            <div class="pd-block">
+              <h4>চেনার লক্ষণ</h4>
+              <ul>
+                @for (s of activePest().symptomsBn; track s) {
+                  <li>{{ s }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="pd-remedies">
+              <div class="rem-box organic">
+                <span class="rb-head">
+                  <app-icon name="sprout" [size]="14" />
+                  <strong>জৈব ও পরিচর্যাগত দমন</strong>
+                </span>
+                <ul>
+                  @for (o of activePest().organicControlBn; track o) {
+                    <li>{{ o }}</li>
+                  }
+                </ul>
+              </div>
+
+              <div class="rem-box chemical">
+                <span class="rb-head">
+                  <app-icon name="flask" [size]="14" />
+                  <strong>BARI/DAE অনুমোদিত রাসায়নিক দমন</strong>
+                </span>
+                <p>{{ activePest().chemicalControlBn }}</p>
+              </div>
+            </div>
+
+            <div class="pd-safety">
+              <app-icon name="alert" [size]="15" />
+              <span><strong>সতর্কতা:</strong> {{ activePest().safetyNoteBn }}</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- VIEW 3: 12-MONTH CARE CALENDAR -->
+      @case ('calendar') {
+        <div class="cal-top">
+          @for (period of calendarPeriods; track period.id) {
+            <button
+              type="button"
+              class="cal-pill"
+              [class.active]="selectedPeriodId() === period.id"
+              (click)="selectedPeriodId.set(period.id)"
+            >
+              <strong>{{ period.monthsBn }}</strong>
+              @if (period.id === currentPeriodId) {
+                <span class="now-dot">চলতি</span>
+              }
+            </button>
+          }
+        </div>
+
+        <div class="cal-body">
+          <div class="cal-left">
+            <div class="cal-head">
+              <span class="cal-season">{{ activePeriod().bengaliSeasonBn }}</span>
+              <h3>{{ activePeriod().focusTitleBn }}</h3>
+            </div>
+
+            <div class="task-list">
+              <span class="tl-label">এই সময়ের করণীয় চেকলিস্ট (ক্লিক করে টিক দিন)</span>
+              @for (task of activePeriod().tasksBn; track task; let i = $index) {
+                <button
+                  type="button"
+                  class="task-row"
+                  [class.done]="isTaskDone(activePeriod().id, i)"
+                  (click)="toggleTask(activePeriod().id, i)"
+                >
+                  <span class="chk-box">
+                    @if (isTaskDone(activePeriod().id, i)) {
+                      <app-icon name="check" [size]="13" />
+                    }
+                  </span>
+                  <span class="task-text">{{ task }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="cal-right">
+            <div class="cal-info-box">
+              <div class="cib-head">
+                <app-icon name="droplet" [size]="16" />
+                <h4>সেচ ব্যবস্থাপনা</h4>
+              </div>
+              <p>{{ activePeriod().irrigationBn }}</p>
+            </div>
+
+            <div class="cal-info-box tip">
+              <div class="cib-head">
+                <app-icon name="shield" [size]="16" />
+                <h4>বিশেষজ্ঞ পরামর্শ</h4>
+              </div>
+              <p>{{ activePeriod().proTipBn }}</p>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>

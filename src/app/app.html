@@ -1,0 +1,73 @@
+<div class="app-shell">
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand" (click)="setTab('map')" role="button" tabindex="0" (keydown.enter)="setTab('map')">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 44 44" width="28" height="28">
+            <defs>
+              <linearGradient id="logoMango" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBBF24" />
+                <stop offset="100%" stop-color="#EA580C" />
+              </linearGradient>
+            </defs>
+            <path d="M23 6 C28 2 35 4 36 10 C31 12 25 11 23 6 Z" fill="#165B43" />
+            <path d="M22 9 C13 9 8 18 10 27 C12 35 19 40 26 38 C33 36 36 27 34 19 C32 12 28 9 22 9 Z" fill="url(#logoMango)" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>বাংলার আম</h1>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="প্রধান নেভিগেশন">
+        @for (tab of tabs; track tab.id) {
+          <button
+            type="button"
+            class="nav-tab"
+            [class.active]="activeTab() === tab.id"
+            (click)="setTab(tab.id)"
+          >
+            <app-icon [name]="tab.icon" [size]="16" />
+            <span>{{ tab.labelBn }}</span>
+          </button>
+        }
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    @switch (activeTab()) {
+      @case ('map') {
+        <app-mango-map (inspectVariety)="onInspectVarietyFromMap($event)" />
+      }
+      @case ('compare') {
+        <app-variety-comparator [highlightVarietyId]="highlightedVarietyId()" />
+      }
+      @case ('nutrition') {
+        <app-nutrition-visualizer />
+      }
+      @case ('care') {
+        <app-tree-care />
+      }
+      @case ('radar') {
+        <app-harvest-radar (inspectVariety)="onInspectVarietyFromMap($event)" />
+      }
+      @case ('recipes') {
+        <app-mango-recipes (inspectVariety)="onInspectVarietyFromMap($event)" />
+      }
+    }
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>বাংলার আম</strong>
+        <span>•</span>
+        <p>তথ্যসূত্র: BARI, DAE, DPDT (GI), USDA, FCTB ও Wikimedia Commons</p>
+      </div>
+      <div class="footer-upcoming">
+        <span>আসছে: আম ম্যাচমেকার কুইজ • বাংলার আম পাসপোর্ট</span>
+      </div>
+    </div>
+  </footer>
+</div>

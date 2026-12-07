@@ -1,0 +1,256 @@
+<section class="recipe-studio">
+  <!-- Single-Row Minimal Header -->
+  <div class="studio-header">
+    <div class="sh-left">
+      <h2>
+        @if (activeView() === 'recipes') {
+          বাঙালির ঐতিহ্যবাহী আমের রেসিপি
+        } @else {
+          আম সংরক্ষণ ও পাকানোর গাইড
+        }
+      </h2>
+      <span class="source-pill">
+        @if (activeView() === 'recipes') {
+          কাঁচা ও পাকা আম
+        } @else {
+          ৩ দিন থেকে ১.৫ বছর
+        }
+      </span>
+    </div>
+
+    <div class="view-tabs" role="tablist" aria-label="রেসিপি ও সংরক্ষণ ভিউ">
+      <button
+        type="button"
+        class="view-tab"
+        [class.active]="activeView() === 'recipes'"
+        (click)="activeView.set('recipes')"
+      >
+        রেসিপি (৬)
+      </button>
+      <button
+        type="button"
+        class="view-tab"
+        [class.active]="activeView() === 'storage'"
+        (click)="activeView.set('storage')"
+      >
+        আম সংরক্ষণ (৫)
+      </button>
+    </div>
+  </div>
+
+  <!-- Unified Single-Screen Split Studio -->
+  <div class="studio-frame">
+    @if (activeView() === 'recipes') {
+      <div class="recipe-split">
+        <!-- Left: Minimal Recipe List + Stage Filter -->
+        <div class="recipe-list">
+          <div class="inline-filters" role="group" aria-label="রেসিপি ফিল্টার">
+            @for (f of filters; track f.key) {
+              <button
+                type="button"
+                class="filter-pill"
+                [class.active]="activeFilter() === f.key"
+                (click)="setFilter(f.key)"
+              >
+                {{ f.labelBn }}
+              </button>
+            }
+          </div>
+
+          @for (r of filteredRecipes(); track r.id) {
+            <button
+              type="button"
+              class="recipe-item"
+              [class.active]="activeRecipe().id === r.id"
+              (click)="selectedRecipeId.set(r.id)"
+            >
+              <div class="ri-top">
+                <strong>{{ r.titleBn }}</strong>
+                <span class="stage-tag" [class]="r.mangoStage">{{ r.stageLabelBn }}</span>
+              </div>
+              <div class="ri-meta">
+                <span>{{ r.categoryBn }}</span>
+                <i>•</i>
+                <span>{{ r.prepTimeBn }}</span>
+                <i>•</i>
+                <span>{{ r.caloriesPerServingBn }}</span>
+              </div>
+            </button>
+          }
+        </div>
+
+        <!-- Right: Editorial Recipe Sheet -->
+        <div class="recipe-detail">
+          <div class="rd-head">
+            <div class="rd-title-block">
+              <div class="rd-badges">
+                <span class="stage-tag lg" [class]="activeRecipe().mangoStage">
+                  {{ activeRecipe().stageLabelBn }}
+                </span>
+                <span class="meta-chip">{{ activeRecipe().categoryBn }}</span>
+                <span class="meta-chip">{{ activeRecipe().prepTimeBn }}</span>
+                <span class="meta-chip">{{ activeRecipe().servingsBn }}</span>
+                <span class="meta-chip cal">{{ activeRecipe().caloriesPerServingBn }}</span>
+              </div>
+              <h3>{{ activeRecipe().titleBn }}</h3>
+              <p class="rd-sub">{{ activeRecipe().subtitleBn }}</p>
+            </div>
+
+            <button
+              type="button"
+              class="best-variety-pill"
+              (click)="inspectVariety.emit(activeRecipe().bestVarietyId)"
+              title="এই জাতটি তুলনা স্টুডিওতে দেখুন"
+            >
+              <img [src]="activeVarietyThumb()" [alt]="activeRecipe().bestVarietyLabelBn" />
+              <div>
+                <small>সেরা আমের জাত</small>
+                <strong>{{ activeRecipe().bestVarietyLabelBn }}</strong>
+              </div>
+              <app-icon name="arrowRight" [size]="14" />
+            </button>
+          </div>
+
+          <div class="rd-columns">
+            <!-- Ingredients Checklist -->
+            <div class="rd-col">
+              <h4>উপকরণ <small>(টিক দিয়ে মিলিয়ে নিন)</small></h4>
+              <div class="ing-list">
+                @for (ing of activeRecipe().ingredientsBn; track ing; let i = $index) {
+                  <button
+                    type="button"
+                    class="ing-row"
+                    [class.done]="isIngredientChecked(activeRecipe().id, i)"
+                    (click)="toggleIngredient(activeRecipe().id, i)"
+                  >
+                    <span class="chk">
+                      @if (isIngredientChecked(activeRecipe().id, i)) {
+                        <app-icon name="check" [size]="12" />
+                      }
+                    </span>
+                    <span>{{ ing }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <!-- Numbered Steps -->
+            <div class="rd-col">
+              <h4>প্রস্তুত প্রণালি</h4>
+              <ol class="step-list">
+                @for (step of activeRecipe().stepsBn; track step; let i = $index) {
+                  <li>
+                    <span class="step-num">{{ bn(i + 1) }}</span>
+                    <p>{{ step }}</p>
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+
+          <div class="rd-tip">
+            <app-icon name="heart" [size]="15" />
+            <span><strong>পুষ্টি ও স্বাস্থ্য টিপস:</strong> {{ activeRecipe().healthTipBn }}</span>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <!-- Storage & Preservation Split Studio -->
+      <div class="recipe-split">
+        <!-- Left: 5 Storage Scenarios -->
+        <div class="recipe-list">
+          @for (m of storageMethods; track m.id) {
+            <button
+              type="button"
+              class="recipe-item"
+              [class.active]="activeStorage().id === m.id"
+              (click)="selectedStorageId.set(m.id)"
+            >
+              <div class="ri-top">
+                <strong>{{ m.titleBn }}</strong>
+                <span class="stage-tag" [class]="m.stageTone">{{ m.stageTagBn }}</span>
+              </div>
+              <div class="ri-meta">
+                <span>মেয়াদ: {{ m.shelfLifeBn }}</span>
+                <i>•</i>
+                <span>{{ m.temperatureBn }}</span>
+              </div>
+            </button>
+          }
+        </div>
+
+        <!-- Right: Storage Method Detail Sheet -->
+        <div class="recipe-detail">
+          <div class="rd-head">
+            <div class="rd-title-block">
+              <div class="rd-badges">
+                <span class="stage-tag lg" [class]="activeStorage().stageTone">
+                  {{ activeStorage().stageTagBn }}
+                </span>
+                <span class="meta-chip cal">মেয়াদ: {{ activeStorage().shelfLifeBn }}</span>
+                <span class="meta-chip">{{ activeStorage().temperatureBn }}</span>
+              </div>
+              <h3>{{ activeStorage().titleBn }}</h3>
+              <p class="rd-sub">{{ activeStorage().subtitleBn }}</p>
+            </div>
+
+            <button
+              type="button"
+              class="best-variety-pill"
+              (click)="inspectVariety.emit(activeStorage().bestVarietyId)"
+              title="এই জাতটি তুলনা স্টুডিওতে দেখুন"
+            >
+              <img [src]="activeStorageThumb()" [alt]="activeStorage().bestVarietyLabelBn" />
+              <div>
+                <small>উপযোগী জাত</small>
+                <strong>{{ activeStorage().bestVarietyLabelBn }}</strong>
+              </div>
+              <app-icon name="arrowRight" [size]="14" />
+            </button>
+          </div>
+
+          <!-- Key Storage Specs Strip -->
+          <div class="storage-specs">
+            <div class="spec-box">
+              <small>সংরক্ষণ পাত্র / মাধ্যম</small>
+              <strong>{{ activeStorage().containerBn }}</strong>
+            </div>
+            <div class="spec-box">
+              <small>আদর্শ তাপমাত্রা</small>
+              <strong>{{ activeStorage().temperatureBn }}</strong>
+            </div>
+            <div class="spec-box">
+              <small>সবচেয়ে উপযোগী</small>
+              <strong>{{ activeStorage().bestForBn }}</strong>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Guide -->
+          <div class="rd-col">
+            <h4>সংরক্ষণের সঠিক ধাপসমূহ</h4>
+            <ol class="step-list">
+              @for (step of activeStorage().stepsBn; track step; let i = $index) {
+                <li>
+                  <span class="step-num">{{ bn(i + 1) }}</span>
+                  <p>{{ step }}</p>
+                </li>
+              }
+            </ol>
+          </div>
+
+          <!-- Pro Tip + Avoid Warning -->
+          <div class="storage-notes">
+            <div class="rd-tip">
+              <app-icon name="shield" [size]="15" />
+              <span><strong>বিশেষ টিপস:</strong> {{ activeStorage().proTipBn }}</span>
+            </div>
+            <div class="rd-tip warn">
+              <app-icon name="alert" [size]="15" />
+              <span><strong>যে ভুল করবেন না:</strong> {{ activeStorage().avoidBn }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>
